@@ -10,7 +10,8 @@ export const lockersApi = {
 export const parcelsApi = {
   list: () => api.get("/parcels/"),
   inbound: (payload) => api.post("/parcels/inbound/", payload),
-  open: (pickupCode) => api.post("/parcels/open/", { pickup_code: pickupCode }),
+  open: (pickupCode, phoneLast4) =>
+    api.post("/parcels/open/", { pickup_code: pickupCode, phone_last4: phoneLast4 }),
 };
 
 export const notificationsApi = {

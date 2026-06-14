@@ -26,10 +26,18 @@ class ParcelViewSet(viewsets.ModelViewSet):
     def open(self, request):
         serializer = PickupCodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        parcel = open_by_pickup_code(serializer.validated_data["pickup_code"])
-        if not parcel:
+        parcel, result = open_by_pickup_code(
+            serializer.validated_data["pickup_code"],
+            serializer.validated_data["phone_last4"],
+        )
+        if result == "not_found":
             return Response(
                 {"success": False, "message": "取件码无效或快件不可取。"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if result == "phone_mismatch":
+            return Response(
+                {"success": False, "message": "手机号后四位不匹配，无法开箱。"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(

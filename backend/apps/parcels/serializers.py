@@ -43,6 +43,7 @@ class ParcelInboundSerializer(serializers.Serializer):
 
 class PickupCodeSerializer(serializers.Serializer):
     pickup_code = serializers.CharField(max_length=12)
+    phone_last4 = serializers.RegexField(r"^\d{4}$", error_messages={"invalid": "请输入手机号后四位数字。"})
 
 
 class PickupResultSerializer(serializers.Serializer):

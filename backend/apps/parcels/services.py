@@ -45,7 +45,7 @@ def inbound_parcel(validated_data):
 
 
 @transaction.atomic
-def open_by_pickup_code(pickup_code):
+def open_by_pickup_code(pickup_code, phone_last4):
     parcel = (
         Parcel.objects.select_for_update()
         .select_related("locker_cell")
@@ -53,7 +53,10 @@ def open_by_pickup_code(pickup_code):
         .first()
     )
     if not parcel:
-        return None
+        return None, "not_found"
+
+    if not parcel.receiver_phone.endswith(phone_last4):
+        return None, "phone_mismatch"
 
     now = timezone.now()
     parcel.status = Parcel.Status.PICKED_UP
@@ -64,4 +67,4 @@ def open_by_pickup_code(pickup_code):
     cell.status = LockerCell.Status.OPEN
     cell.last_opened_at = now
     cell.save(update_fields=["status", "last_opened_at", "updated_at"])
-    return parcel
+    return parcel, "ok"
